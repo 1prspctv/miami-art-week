@@ -1,0 +1,1557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Miami Art Week Map</title>
+<meta name="description" content="784 Miami Art Week events, Nov 30 to Dec 6, on a map and list you can filter by day, type and area.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Miami Art Week Map">
+<meta property="og:description" content="784 Miami Art Week events, Nov 30 to Dec 6, on a map and list you can filter by day, type and area.">
+<meta property="og:url" content="https://1prspctv.github.io/miami-art-week/">
+<meta property="og:image" content="https://1prspctv.github.io/miami-art-week/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Miami Art Week Map">
+<meta name="twitter:description" content="784 Miami Art Week events, Nov 30 to Dec 6, on a map and list you can filter by day, type and area.">
+<meta name="twitter:image" content="https://1prspctv.github.io/miami-art-week/preview.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* required styles */
+
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	}
+.leaflet-container {
+	overflow: hidden;
+	}
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	-webkit-user-select: none;
+	   -moz-user-select: none;
+	        user-select: none;
+	  -webkit-user-drag: none;
+	}
+/* Prevents IE11 from highlighting tiles in blue */
+.leaflet-tile::selection {
+	background: transparent;
+}
+/* Safari renders non-retina tile on retina better with this, but Chrome is worse */
+.leaflet-safari .leaflet-tile {
+	image-rendering: -webkit-optimize-contrast;
+	}
+/* hack that prevents hw layers "stretching" when loading new tiles */
+.leaflet-safari .leaflet-tile-container {
+	width: 1600px;
+	height: 1600px;
+	-webkit-transform-origin: 0 0;
+	}
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	display: block;
+	}
+/* .leaflet-container svg: reset svg max-width decleration shipped in Joomla! (joomla.org) 3.x */
+/* .leaflet-container img: map is broken in FF if you have max-width: 100% on tiles */
+.leaflet-container .leaflet-overlay-pane svg {
+	max-width: none !important;
+	max-height: none !important;
+	}
+.leaflet-container .leaflet-marker-pane img,
+.leaflet-container .leaflet-shadow-pane img,
+.leaflet-container .leaflet-tile-pane img,
+.leaflet-container img.leaflet-image-layer,
+.leaflet-container .leaflet-tile {
+	max-width: none !important;
+	max-height: none !important;
+	width: auto;
+	padding: 0;
+	}
+
+.leaflet-container img.leaflet-tile {
+	/* See: https://bugs.chromium.org/p/chromium/issues/detail?id=600120 */
+	mix-blend-mode: plus-lighter;
+}
+
+.leaflet-container.leaflet-touch-zoom {
+	-ms-touch-action: pan-x pan-y;
+	touch-action: pan-x pan-y;
+	}
+.leaflet-container.leaflet-touch-drag {
+	-ms-touch-action: pinch-zoom;
+	/* Fallback for FF which doesn't support pinch-zoom */
+	touch-action: none;
+	touch-action: pinch-zoom;
+}
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
+	-ms-touch-action: none;
+	touch-action: none;
+}
+.leaflet-container {
+	-webkit-tap-highlight-color: transparent;
+}
+.leaflet-container a {
+	-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);
+}
+.leaflet-tile {
+	filter: inherit;
+	visibility: hidden;
+	}
+.leaflet-tile-loaded {
+	visibility: inherit;
+	}
+.leaflet-zoom-box {
+	width: 0;
+	height: 0;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	z-index: 800;
+	}
+/* workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=888319 */
+.leaflet-overlay-pane svg {
+	-moz-user-select: none;
+	}
+
+.leaflet-pane         { z-index: 400; }
+
+.leaflet-tile-pane    { z-index: 200; }
+.leaflet-overlay-pane { z-index: 400; }
+.leaflet-shadow-pane  { z-index: 500; }
+.leaflet-marker-pane  { z-index: 600; }
+.leaflet-tooltip-pane   { z-index: 650; }
+.leaflet-popup-pane   { z-index: 700; }
+
+.leaflet-map-pane canvas { z-index: 100; }
+.leaflet-map-pane svg    { z-index: 200; }
+
+.leaflet-vml-shape {
+	width: 1px;
+	height: 1px;
+	}
+.lvml {
+	behavior: url(#default#VML);
+	display: inline-block;
+	position: absolute;
+	}
+
+
+/* control positioning */
+
+.leaflet-control {
+	position: relative;
+	z-index: 800;
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+.leaflet-top,
+.leaflet-bottom {
+	position: absolute;
+	z-index: 1000;
+	pointer-events: none;
+	}
+.leaflet-top {
+	top: 0;
+	}
+.leaflet-right {
+	right: 0;
+	}
+.leaflet-bottom {
+	bottom: 0;
+	}
+.leaflet-left {
+	left: 0;
+	}
+.leaflet-control {
+	float: left;
+	clear: both;
+	}
+.leaflet-right .leaflet-control {
+	float: right;
+	}
+.leaflet-top .leaflet-control {
+	margin-top: 10px;
+	}
+.leaflet-bottom .leaflet-control {
+	margin-bottom: 10px;
+	}
+.leaflet-left .leaflet-control {
+	margin-left: 10px;
+	}
+.leaflet-right .leaflet-control {
+	margin-right: 10px;
+	}
+
+
+/* zoom and fade animations */
+
+.leaflet-fade-anim .leaflet-popup {
+	opacity: 0;
+	-webkit-transition: opacity 0.2s linear;
+	   -moz-transition: opacity 0.2s linear;
+	        transition: opacity 0.2s linear;
+	}
+.leaflet-fade-anim .leaflet-map-pane .leaflet-popup {
+	opacity: 1;
+	}
+.leaflet-zoom-animated {
+	-webkit-transform-origin: 0 0;
+	    -ms-transform-origin: 0 0;
+	        transform-origin: 0 0;
+	}
+svg.leaflet-zoom-animated {
+	will-change: transform;
+}
+
+.leaflet-zoom-anim .leaflet-zoom-animated {
+	-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);
+	   -moz-transition:    -moz-transform 0.25s cubic-bezier(0,0,0.25,1);
+	        transition:         transform 0.25s cubic-bezier(0,0,0.25,1);
+	}
+.leaflet-zoom-anim .leaflet-tile,
+.leaflet-pan-anim .leaflet-tile {
+	-webkit-transition: none;
+	   -moz-transition: none;
+	        transition: none;
+	}
+
+.leaflet-zoom-anim .leaflet-zoom-hide {
+	visibility: hidden;
+	}
+
+
+/* cursors */
+
+.leaflet-interactive {
+	cursor: pointer;
+	}
+.leaflet-grab {
+	cursor: -webkit-grab;
+	cursor:    -moz-grab;
+	cursor:         grab;
+	}
+.leaflet-crosshair,
+.leaflet-crosshair .leaflet-interactive {
+	cursor: crosshair;
+	}
+.leaflet-popup-pane,
+.leaflet-control {
+	cursor: auto;
+	}
+.leaflet-dragging .leaflet-grab,
+.leaflet-dragging .leaflet-grab .leaflet-interactive,
+.leaflet-dragging .leaflet-marker-draggable {
+	cursor: move;
+	cursor: -webkit-grabbing;
+	cursor:    -moz-grabbing;
+	cursor:         grabbing;
+	}
+
+/* marker & overlays interactivity */
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-image-layer,
+.leaflet-pane > svg path,
+.leaflet-tile-container {
+	pointer-events: none;
+	}
+
+.leaflet-marker-icon.leaflet-interactive,
+.leaflet-image-layer.leaflet-interactive,
+.leaflet-pane > svg path.leaflet-interactive,
+svg.leaflet-image-layer.leaflet-interactive path {
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+
+/* visual tweaks */
+
+.leaflet-container {
+	background: #ddd;
+	outline-offset: 1px;
+	}
+.leaflet-container a {
+	color: #0078A8;
+	}
+.leaflet-zoom-box {
+	border: 2px dotted #38f;
+	background: rgba(255,255,255,0.5);
+	}
+
+
+/* general typography */
+.leaflet-container {
+	font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	font-size: 0.75rem;
+	line-height: 1.5;
+	}
+
+
+/* general toolbar styles */
+
+.leaflet-bar {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+	border-radius: 4px;
+	}
+.leaflet-bar a {
+	background-color: #fff;
+	border-bottom: 1px solid #ccc;
+	width: 26px;
+	height: 26px;
+	line-height: 26px;
+	display: block;
+	text-align: center;
+	text-decoration: none;
+	color: black;
+	}
+.leaflet-bar a,
+.leaflet-control-layers-toggle {
+	background-position: 50% 50%;
+	background-repeat: no-repeat;
+	display: block;
+	}
+.leaflet-bar a:hover,
+.leaflet-bar a:focus {
+	background-color: #f4f4f4;
+	}
+.leaflet-bar a:first-child {
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+	}
+.leaflet-bar a:last-child {
+	border-bottom-left-radius: 4px;
+	border-bottom-right-radius: 4px;
+	border-bottom: none;
+	}
+.leaflet-bar a.leaflet-disabled {
+	cursor: default;
+	background-color: #f4f4f4;
+	color: #bbb;
+	}
+
+.leaflet-touch .leaflet-bar a {
+	width: 30px;
+	height: 30px;
+	line-height: 30px;
+	}
+.leaflet-touch .leaflet-bar a:first-child {
+	border-top-left-radius: 2px;
+	border-top-right-radius: 2px;
+	}
+.leaflet-touch .leaflet-bar a:last-child {
+	border-bottom-left-radius: 2px;
+	border-bottom-right-radius: 2px;
+	}
+
+/* zoom control */
+
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+	font: bold 18px 'Lucida Console', Monaco, monospace;
+	text-indent: 1px;
+	}
+
+.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out  {
+	font-size: 22px;
+	}
+
+
+/* layers control */
+
+.leaflet-control-layers {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+	background: #fff;
+	border-radius: 5px;
+	}
+.leaflet-touch .leaflet-control-layers-toggle {
+	width: 44px;
+	height: 44px;
+	}
+.leaflet-control-layers .leaflet-control-layers-list,
+.leaflet-control-layers-expanded .leaflet-control-layers-toggle {
+	display: none;
+	}
+.leaflet-control-layers-expanded .leaflet-control-layers-list {
+	display: block;
+	position: relative;
+	}
+.leaflet-control-layers-expanded {
+	padding: 6px 10px 6px 6px;
+	color: #333;
+	background: #fff;
+	}
+.leaflet-control-layers-scrollbar {
+	overflow-y: scroll;
+	overflow-x: hidden;
+	padding-right: 5px;
+	}
+.leaflet-control-layers-selector {
+	margin-top: 2px;
+	position: relative;
+	top: 1px;
+	}
+.leaflet-control-layers label {
+	display: block;
+	font-size: 13px;
+	font-size: 1.08333em;
+	}
+.leaflet-control-layers-separator {
+	height: 0;
+	border-top: 1px solid #ddd;
+	margin: 5px -10px 5px -6px;
+	}
+
+
+/* attribution and scale controls */
+
+.leaflet-container .leaflet-control-attribution {
+	background: #fff;
+	background: rgba(255, 255, 255, 0.8);
+	margin: 0;
+	}
+.leaflet-control-attribution,
+.leaflet-control-scale-line {
+	padding: 0 5px;
+	color: #333;
+	line-height: 1.4;
+	}
+.leaflet-control-attribution a {
+	text-decoration: none;
+	}
+.leaflet-control-attribution a:hover,
+.leaflet-control-attribution a:focus {
+	text-decoration: underline;
+	}
+.leaflet-attribution-flag {
+	display: inline !important;
+	vertical-align: baseline !important;
+	width: 1em;
+	height: 0.6669em;
+	}
+.leaflet-left .leaflet-control-scale {
+	margin-left: 5px;
+	}
+.leaflet-bottom .leaflet-control-scale {
+	margin-bottom: 5px;
+	}
+.leaflet-control-scale-line {
+	border: 2px solid #777;
+	border-top: none;
+	line-height: 1.1;
+	padding: 2px 5px 1px;
+	white-space: nowrap;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	background: rgba(255, 255, 255, 0.8);
+	text-shadow: 1px 1px #fff;
+	}
+.leaflet-control-scale-line:not(:first-child) {
+	border-top: 2px solid #777;
+	border-bottom: none;
+	margin-top: -2px;
+	}
+.leaflet-control-scale-line:not(:first-child):not(:last-child) {
+	border-bottom: 2px solid #777;
+	}
+
+.leaflet-touch .leaflet-control-attribution,
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	box-shadow: none;
+	}
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	border: 2px solid rgba(0,0,0,0.2);
+	background-clip: padding-box;
+	}
+
+
+/* popup */
+
+.leaflet-popup {
+	position: absolute;
+	text-align: center;
+	margin-bottom: 20px;
+	}
+.leaflet-popup-content-wrapper {
+	padding: 1px;
+	text-align: left;
+	border-radius: 12px;
+	}
+.leaflet-popup-content {
+	margin: 13px 24px 13px 20px;
+	line-height: 1.3;
+	font-size: 13px;
+	font-size: 1.08333em;
+	min-height: 1px;
+	}
+.leaflet-popup-content p {
+	margin: 17px 0;
+	margin: 1.3em 0;
+	}
+.leaflet-popup-tip-container {
+	width: 40px;
+	height: 20px;
+	position: absolute;
+	left: 50%;
+	margin-top: -1px;
+	margin-left: -20px;
+	overflow: hidden;
+	pointer-events: none;
+	}
+.leaflet-popup-tip {
+	width: 17px;
+	height: 17px;
+	padding: 1px;
+
+	margin: -10px auto 0;
+	pointer-events: auto;
+
+	-webkit-transform: rotate(45deg);
+	   -moz-transform: rotate(45deg);
+	    -ms-transform: rotate(45deg);
+	        transform: rotate(45deg);
+	}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+	background: white;
+	color: #333;
+	box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+	}
+.leaflet-container a.leaflet-popup-close-button {
+	position: absolute;
+	top: 0;
+	right: 0;
+	border: none;
+	text-align: center;
+	width: 24px;
+	height: 24px;
+	font: 16px/24px Tahoma, Verdana, sans-serif;
+	color: #757575;
+	text-decoration: none;
+	background: transparent;
+	}
+.leaflet-container a.leaflet-popup-close-button:hover,
+.leaflet-container a.leaflet-popup-close-button:focus {
+	color: #585858;
+	}
+.leaflet-popup-scrolled {
+	overflow: auto;
+	}
+
+.leaflet-oldie .leaflet-popup-content-wrapper {
+	-ms-zoom: 1;
+	}
+.leaflet-oldie .leaflet-popup-tip {
+	width: 24px;
+	margin: 0 auto;
+
+	-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
+	filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
+	}
+
+.leaflet-oldie .leaflet-control-zoom,
+.leaflet-oldie .leaflet-control-layers,
+.leaflet-oldie .leaflet-popup-content-wrapper,
+.leaflet-oldie .leaflet-popup-tip {
+	border: 1px solid #999;
+	}
+
+
+/* div icon */
+
+.leaflet-div-icon {
+	background: #fff;
+	border: 1px solid #666;
+	}
+
+
+/* Tooltip */
+/* Base styles for the element that has a tooltip */
+.leaflet-tooltip {
+	position: absolute;
+	padding: 6px;
+	background-color: #fff;
+	border: 1px solid #fff;
+	border-radius: 3px;
+	color: #222;
+	white-space: nowrap;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	pointer-events: none;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+	}
+.leaflet-tooltip.leaflet-interactive {
+	cursor: pointer;
+	pointer-events: auto;
+	}
+.leaflet-tooltip-top:before,
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	position: absolute;
+	pointer-events: none;
+	border: 6px solid transparent;
+	background: transparent;
+	content: "";
+	}
+
+/* Directions */
+
+.leaflet-tooltip-bottom {
+	margin-top: 6px;
+}
+.leaflet-tooltip-top {
+	margin-top: -6px;
+}
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-top:before {
+	left: 50%;
+	margin-left: -6px;
+	}
+.leaflet-tooltip-top:before {
+	bottom: 0;
+	margin-bottom: -12px;
+	border-top-color: #fff;
+	}
+.leaflet-tooltip-bottom:before {
+	top: 0;
+	margin-top: -12px;
+	margin-left: -6px;
+	border-bottom-color: #fff;
+	}
+.leaflet-tooltip-left {
+	margin-left: -6px;
+}
+.leaflet-tooltip-right {
+	margin-left: 6px;
+}
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	top: 50%;
+	margin-top: -6px;
+	}
+.leaflet-tooltip-left:before {
+	right: 0;
+	margin-right: -12px;
+	border-left-color: #fff;
+	}
+.leaflet-tooltip-right:before {
+	left: 0;
+	margin-left: -12px;
+	border-right-color: #fff;
+	}
+
+/* Printing */
+
+@media print {
+	/* Prevent printers from removing background-images of controls. */
+	.leaflet-control {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+		}
+	}
+
+.leaflet-cluster-anim .leaflet-marker-icon, .leaflet-cluster-anim .leaflet-marker-shadow {
+	-webkit-transition: -webkit-transform 0.3s ease-out, opacity 0.3s ease-in;
+	-moz-transition: -moz-transform 0.3s ease-out, opacity 0.3s ease-in;
+	-o-transition: -o-transform 0.3s ease-out, opacity 0.3s ease-in;
+	transition: transform 0.3s ease-out, opacity 0.3s ease-in;
+}
+
+.leaflet-cluster-spider-leg {
+	/* stroke-dashoffset (duration and function) should match with leaflet-marker-icon transform in order to track it exactly */
+	-webkit-transition: -webkit-stroke-dashoffset 0.3s ease-out, -webkit-stroke-opacity 0.3s ease-in;
+	-moz-transition: -moz-stroke-dashoffset 0.3s ease-out, -moz-stroke-opacity 0.3s ease-in;
+	-o-transition: -o-stroke-dashoffset 0.3s ease-out, -o-stroke-opacity 0.3s ease-in;
+	transition: stroke-dashoffset 0.3s ease-out, stroke-opacity 0.3s ease-in;
+}
+
+</style>
+</head>
+<body>
+<style>
+/* Layout: one-screen app. Desktop = filter/list rail on the left, map on the right.
+   Phone = sticky top bar + day strip, then Map or List view toggled from a floating switch. */
+:root {
+  --bg: #f6f4ef;
+  --panel: #fffdf8;
+  --ink: #1d2230;
+  --muted: #5f6676;
+  --line: #e3ded3;
+  --chip: #efebe2;
+  --water: #bfe0e3;
+  --land: #f3eee2;
+  --land-edge: #d8cfbb;
+  --label: #7c8494;
+  --accent: #0e8f8b;
+  --focus: #1c6fd6;
+  --d0: #2a6fdb;   /* Mon */
+  --d1: #4f9a2b;   /* Tue */
+  --d2: #c2378a;   /* Wed */
+  --d3: #e2553f;   /* Thu */
+  --d4: #0e9a95;   /* Fri */
+  --d5: #7a4fd4;   /* Sat */
+  --d6: #d08f12;   /* Sun */
+  --shadow: 0 6px 24px rgba(29, 34, 48, .14);
+  --font-display: "Syne", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10141c; --panel: #161b25; --ink: #eef0f4; --muted: #9aa3b4; --line: #283041; --chip: #222a38;
+    --water: #0b2a33; --land: #1c222d; --land-edge: #2f3847; --label: #8b94a6; --accent: #35c3bd; --focus: #6aa8ff;
+    --d0: #6aa1ff; --d1: #85cf5a; --d2: #f07ab8; --d3: #ff7a62; --d4: #2fc9c2; --d5: #a888ff; --d6: #f1b640; --shadow: 0 8px 28px rgba(0,0,0,.45);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10141c; --panel: #161b25; --ink: #eef0f4; --muted: #9aa3b4; --line: #283041; --chip: #222a38;
+  --water: #0b2a33; --land: #1c222d; --land-edge: #2f3847; --label: #8b94a6; --accent: #35c3bd; --focus: #6aa8ff;
+  --d0: #6aa1ff; --d1: #85cf5a; --d2: #f07ab8; --d3: #ff7a62; --d4: #2fc9c2; --d5: #a888ff; --d6: #f1b640; --shadow: 0 8px 28px rgba(0,0,0,.45);
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 14px; overflow: hidden; }
+* { box-sizing: border-box; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.app { height: 100%; display: grid; grid-template-columns: minmax(340px, 420px) 1fr; }
+.rail { display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-right: 1px solid var(--line); }
+.head { padding-block: 18px 12px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: 16px; display: grid; gap: 4px; }
+.eyebrow { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+h1 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 26px; line-height: 1.05; letter-spacing: -.01em; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--accent); }
+.sub { color: var(--muted); font-size: 12.5px; }
+.sub .short { display: none; }
+.picktop { justify-self: start; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 4px 11px; font-size: 12.5px; font-weight: 500; white-space: nowrap; margin-top: 4px; }
+.picktop .st { color: var(--d6); font-size: 14px; line-height: 1; }
+.picktop .pn { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.picktop[aria-pressed="true"] { border-color: var(--d6); background: color-mix(in srgb, var(--d6) 18%, var(--panel)); }
+.picktop[aria-pressed="true"] .pn { color: var(--ink); }
+
+.controls { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: 16px; padding-block: 4px 10px; display: grid; gap: 10px; border-bottom: 1px solid var(--line); }
+.search { position: relative; }
+.search input { width: 100%; padding: 10px 12px 10px 34px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--muted); }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.day { border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 6px 4px 5px; display: grid; justify-items: center; gap: 0; line-height: 1.1; transition: background .15s, border-color .15s; }
+.day .dw { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.day .dn { font-family: var(--font-display); font-weight: 800; font-size: 20px; }
+.day .dc { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+.day[aria-pressed="true"] { border-color: var(--dc); background: color-mix(in srgb, var(--dc) 14%, var(--panel)); }
+.day[aria-pressed="true"] .dn { color: var(--dc); }
+.day[aria-pressed="false"] { opacity: .55; }
+
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.toggle-filters { display: none; }
+.filters { display: grid; gap: 10px; }
+.fgroup { display: grid; gap: 6px; }
+.flabel { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; align-items: baseline; }
+.flabel button { border: 0; background: none; color: var(--accent); font-size: 11px; letter-spacing: .04em; text-transform: none; padding: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid transparent; background: var(--chip); border-radius: 999px; padding: 5px 10px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cc, var(--muted)); }
+.chip .n { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.chip[aria-pressed="true"] .n { color: color-mix(in srgb, var(--panel) 70%, transparent); }
+.selects { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.selects label { display: grid; gap: 4px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; min-width: 0; }
+select { width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 500; }
+.switches { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--muted); }
+.switches label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.switches input { accent-color: var(--accent); }
+.picknote { flex-basis: 100%; font-size: 11.5px; color: var(--muted); }
+.picknote:empty { display: none; }
+.signin { margin: 0 12px 8px max(12px, env(safe-area-inset-left, 0px)); padding: 8px 8px 8px 12px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent) 10%, var(--panel)); border-radius: 10px; display: flex; align-items: center; gap: 8px; font-size: 12.5px; line-height: 1.35; }
+.signin[hidden] { display: none; }
+.signin p { margin: 0; flex: 1; min-width: 0; }
+.signin p b { font-weight: 600; }
+.signin p span { color: var(--muted); }
+.signin button { flex: none; border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; }
+.signin button:hover { background: var(--chip); color: var(--ink); }
+
+.summary { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 16px 8px max(16px, env(safe-area-inset-left, 0px)); font-size: 12.5px; color: var(--muted); }
+.summary b { color: var(--ink); font-family: var(--font-mono); font-weight: 500; }
+.summary button { border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 4px 9px; font-size: 12px; }
+.list { overflow-y: auto; min-height: 0; flex: 1; padding: 0 12px 24px max(12px, env(safe-area-inset-left, 0px)); overscroll-behavior: contain; }
+.dayhead { position: sticky; top: 0; z-index: 2; background: var(--panel); padding: 10px 4px 6px; font-family: var(--font-display); font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.dayhead i { width: 10px; height: 10px; border-radius: 50%; background: var(--dc); }
+.dayhead span { font-family: var(--font-body); font-weight: 500; font-size: 12px; color: var(--muted); }
+
+.card { display: grid; grid-template-columns: 54px 1fr; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); margin-bottom: 8px; overflow: hidden; cursor: pointer; transition: border-color .15s, transform .15s; }
+.card:hover { border-color: color-mix(in srgb, var(--dc) 60%, var(--line)); }
+.card.active { border-color: var(--dc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--dc) 35%, transparent); }
+.stub { display: grid; align-content: center; justify-items: center; gap: 1px; padding: 8px 0; border-right: 1.5px dashed var(--line); background: color-mix(in srgb, var(--dc) 10%, var(--bg)); }
+.stub .dw { font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--dc); font-weight: 700; }
+.stub .dn { font-family: var(--font-display); font-weight: 800; font-size: 22px; line-height: 1; color: var(--dc); }
+.stub .tm { font-family: var(--font-mono); font-size: 10px; color: var(--muted); margin-top: 3px; text-align: center; line-height: 1.15; }
+.body { padding: 9px 11px 10px; min-width: 0; display: grid; gap: 4px; }
+.title { font-weight: 600; font-size: 14px; line-height: 1.3; display: flex; gap: 8px; justify-content: space-between; align-items: flex-start; }
+.title span { min-width: 0; overflow-wrap: anywhere; }
+.star { border: 0; background: none; padding: 0 2px; font-size: 17px; line-height: 1; color: var(--muted); flex: none; }
+.star[aria-pressed="true"] { color: var(--d6); }
+.meta { color: var(--muted); font-size: 12.5px; line-height: 1.35; overflow-wrap: anywhere; }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+.tag { font-size: 11px; padding: 2px 7px; border-radius: 6px; background: var(--chip); color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+.tag .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cc); }
+.tag.free { color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, var(--bg)); }
+.tag.warn { color: var(--d3); background: color-mix(in srgb, var(--d3) 12%, var(--bg)); }
+.tag.dist { font-family: var(--font-mono); }
+.empty { padding: 40px 12px; text-align: center; color: var(--muted); }
+.more { width: 100%; padding: 10px; border: 1px dashed var(--line); background: none; border-radius: 10px; color: var(--muted); }
+.foot { padding: 10px 4px 0; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+.foot a { color: var(--accent); }
+
+.mapwrap { position: relative; min-width: 0; min-height: 0; }
+#map { position: absolute; inset: 0; background: var(--water); }
+.leaflet-container { font-family: var(--font-body); background: var(--water); }
+.legend { position: absolute; right: max(12px, env(safe-area-inset-right, 0px)); bottom: 22px; z-index: 500; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; box-shadow: var(--shadow); display: grid; gap: 6px; font-size: 12px; max-width: 240px; }
+.legend .seg { display: flex; background: var(--chip); border-radius: 8px; padding: 2px; }
+.legend .seg button { flex: 1; border: 0; background: none; border-radius: 6px; padding: 3px 8px; font-size: 11.5px; color: var(--muted); }
+.legend .seg button[aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.legend ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.legend li { display: flex; align-items: center; gap: 7px; }
+.legend li i { width: 10px; height: 10px; border-radius: 50%; background: var(--cc); flex: none; }
+.legend .keys { color: var(--muted); font-size: 11px; display: grid; gap: 2px; border-top: 1px solid var(--line); padding-top: 5px; }
+.refnote { position: absolute; left: 50%; transform: translateX(-50%); top: 12px; z-index: 500; background: var(--ink); color: var(--panel); padding: 7px 12px; border-radius: 999px; font-size: 12.5px; box-shadow: var(--shadow); }
+
+/* markers */
+.pin { width: 16px; height: 16px; border-radius: 50%; background: var(--pc); border: 2px solid var(--panel); box-shadow: 0 1px 4px rgba(0,0,0,.35); transition: transform .15s; }
+.pin.multi { box-shadow: 0 0 0 2px var(--pc), 0 1px 4px rgba(0,0,0,.35); background: var(--panel); border-color: var(--pc); border-width: 4px; }
+.pin.approx { border-style: dashed; opacity: .85; }
+.pin.saved::after { content: "★"; position: absolute; top: -12px; left: 2px; font-size: 11px; color: var(--d6); text-shadow: 0 0 2px var(--panel); }
+.pin.hot { transform: scale(1.6); }
+.leaflet-marker-icon.pinwrap { background: none; border: 0; }
+.cluster { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--ring); box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.cluster span { width: 28px; height: 28px; border-radius: 50%; background: var(--panel); display: grid; place-items: center; font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; color: var(--ink); }
+.cluster.big { width: 50px; height: 50px; }
+.cluster.big span { width: 36px; height: 36px; font-size: 12.5px; }
+.marker-cluster { background: none !important; }
+.areaLabel { font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--label); white-space: nowrap; pointer-events: none; text-shadow: 0 0 3px var(--land), 0 0 3px var(--land); }
+.areaLabel.water { color: color-mix(in srgb, var(--label) 70%, var(--water)); text-shadow: none; font-style: italic; letter-spacing: .2em; }
+.refpin { width: 18px; height: 18px; border-radius: 4px; transform: rotate(45deg); background: var(--ink); border: 3px solid var(--panel); box-shadow: 0 1px 5px rgba(0,0,0,.4); }
+
+.leaflet-popup-content-wrapper { background: var(--panel); color: var(--ink); border-radius: 14px; box-shadow: var(--shadow); }
+.leaflet-popup-tip { background: var(--panel); }
+.leaflet-popup-content { margin: 12px 14px; width: min(290px, 72vw) !important; font-size: 13px; }
+.leaflet-container a.leaflet-popup-close-button { color: var(--muted); }
+.pop { display: grid; gap: 6px; }
+.pop .k { font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--dc); }
+.pop h3 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 16px; line-height: 1.2; }
+.pop dl { margin: 0; display: grid; grid-template-columns: 58px 1fr; gap: 3px 8px; font-size: 12.5px; }
+.pop dt { color: var(--muted); }
+.pop dd { margin: 0; overflow-wrap: anywhere; }
+.pop .note { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.pop .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.pop .acts a, .pop .acts button { border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 5px 9px; font-size: 12px; color: var(--ink); text-decoration: none; }
+.pop .others { border-top: 1px solid var(--line); padding-top: 6px; font-size: 12px; display: grid; gap: 3px; }
+.pop .others button { border: 0; background: none; padding: 0; text-align: left; color: var(--accent); font-size: 12px; }
+.leaflet-control-zoom a { background: var(--panel) !important; color: var(--ink) !important; border-color: var(--line) !important; }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--panel) 80%, transparent) !important; color: var(--muted) !important; font-size: 10px; }
+.leaflet-control-attribution a { color: var(--muted) !important; }
+
+.viewswitch { display: none; }
+.cardacts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.cardacts a, .cardacts button { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 4px 9px; font-size: 12px; color: var(--ink); text-decoration: none; line-height: 1.3; }
+.cardacts a.rsvp { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); color: var(--accent); }
+.nolocpill { position: absolute; top: 12px; right: max(12px, env(safe-area-inset-right, 0px)); z-index: 500; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 7px 12px; font-size: 12.5px; box-shadow: var(--shadow); }
+.nolocpill b { color: var(--d3); font-family: var(--font-mono); font-weight: 500; }
+.sheet { position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 16px; }
+.sheet[hidden] { display: none; }
+.sheetbox { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); width: min(440px, 100%); max-height: 82vh; display: flex; flex-direction: column; overflow: hidden; }
+.sheethead { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px 8px; border-bottom: 1px solid var(--line); }
+.sheethead b { font-family: var(--font-display); font-size: 15px; }
+.sheethead button { border: 0; background: var(--chip); border-radius: 999px; width: 30px; height: 30px; color: var(--ink); }
+.sheetbody { overflow-y: auto; padding: 12px 14px 16px; overscroll-behavior: contain; }
+.sheetbody .pop { gap: 8px; }
+.sheetbody .card { cursor: pointer; }
+@media (max-width: 820px) {
+  .sheet { align-items: end; padding: 0; }
+  .sheetbox { width: 100%; border-radius: 16px 16px 0 0; max-height: 85vh; padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+
+/* phone */
+@media (max-width: 820px) {
+  .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .rail { border-right: 0; display: contents; }
+  .top { grid-row: 1; background: var(--panel); border-bottom: 1px solid var(--line); z-index: 600; max-height: 72vh; overflow-y: auto; }
+  .head { padding-block: 9px 7px; padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .head h1 { display: none; }
+  .eyebrow { color: var(--ink); font-size: 11.5px; letter-spacing: .08em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .sub { font-size: 11.5px; white-space: nowrap; flex: none; }
+  .sub .full { display: none; }
+  .sub .short { display: inline; }
+  .head .sub { display: none; }
+  .picktop { flex: none; margin-top: 0; padding: 3px 10px; font-size: 12px; }
+  .controls { border-bottom: 0; padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 8px; gap: 7px; }
+  .search input { padding-block: 7px; }
+  .day { padding: 3px 1px 4px; border-radius: 8px; }
+  .day .dw { font-size: 9px; letter-spacing: .06em; }
+  .day .dc { font-size: 9.5px; }
+  .toggle-filters { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 6px 12px; white-space: nowrap; font-size: 13px; }
+  .toggle-filters .badge { background: var(--accent); color: var(--panel); border-radius: 999px; font-size: 10.5px; padding: 1px 6px; font-family: var(--font-mono); }
+  .searchrow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; align-items: stretch; }
+  .search input { min-width: 0; }
+  .toggle-filters { padding: 6px 10px; }
+  .filters { display: none; }
+  .filters.open { display: grid; }
+  .stage { grid-row: 2; grid-column: 1; position: relative; min-height: 0; z-index: 650; pointer-events: none; }
+  .listpane { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--panel); pointer-events: auto; }
+  .listpane[data-hidden="true"] { visibility: hidden; pointer-events: none; }
+  .summary { padding-block: 7px 5px; padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .list { padding-right: max(12px, env(safe-area-inset-right, 0px)); padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
+  .mapwrap { grid-row: 2; grid-column: 1; position: relative; z-index: 0; isolation: isolate; }
+  .viewswitch { display: flex; background: var(--ink); border-radius: 10px; padding: 3px; }
+  .viewswitch button { border: 0; background: none; color: var(--panel); padding: 4px 10px; border-radius: 7px; font-weight: 600; font-size: 13px; }
+  .viewswitch button[aria-pressed="true"] { background: var(--panel); color: var(--ink); }
+  .legend { bottom: auto; top: 10px; right: max(10px, env(safe-area-inset-right, 0px)); padding: 6px 8px; max-width: 190px; }
+  .legend ul { display: none; }
+  .legend.open ul { display: grid; }
+  .legend .keys { display: none; }
+  .day .dn { font-size: 15px; }
+}
+@media (min-width: 821px) {
+  .top { display: contents; }
+  .searchrow { display: block; }
+  .stage { display: contents; }
+  .listpane { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+  .rail { overflow: hidden; }
+  .app > .mapwrap { grid-column: 2; grid-row: 1; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="app" id="app">
+  <aside class="rail">
+    <div class="top">
+      <header class="head">
+        <div class="eyebrow">Miami Art Week 2026 · Nov 30–Dec 6</div>
+        <h1>Where to be, <em>day by day</em></h1>
+        <div class="sub" id="sub">Loading events…</div>
+        <button class="picktop" id="picksTop" type="button" aria-pressed="false" aria-label="Show only my picks"><span class="st" aria-hidden="true">★</span>My picks <span class="pn" id="picksN">0</span></button>
+      </header>
+      <div class="controls">
+        <div class="searchrow">
+          <div class="search">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>
+            <input id="q" type="search" placeholder="Search events, venues, hosts" aria-label="Search events" autocomplete="off">
+          </div>
+          <button class="toggle-filters" id="toggleFilters" aria-expanded="false" aria-controls="filters">Filters <span class="badge" id="fbadge" hidden>0</span></button>
+          <div class="viewswitch" id="viewswitch" role="group" aria-label="View">
+            <button type="button" id="vList" aria-pressed="true">List</button>
+            <button type="button" id="vMap" aria-pressed="false">Map</button>
+          </div>
+        </div>
+        <div class="days" id="days" role="group" aria-label="Days"></div>
+        <div class="filters" id="filters">
+          <div class="fgroup">
+            <div class="flabel">Type <button id="clearCats" type="button">Clear</button></div>
+            <div class="chips" id="cats"></div>
+          </div>
+          <div class="fgroup">
+            <div class="flabel">Starts <button id="clearTod" type="button">Clear</button></div>
+            <div class="chips" id="tods"></div>
+          </div>
+          <div class="fgroup">
+            <div class="flabel">Access <button id="clearAcc" type="button">Clear</button></div>
+            <div class="chips" id="accs"></div>
+          </div>
+          <div class="selects">
+            <label for="area">Area<select id="area"></select></label>
+            <label for="sort">Sort by<select id="sort">
+              <option value="time">Day &amp; time</option>
+              <option value="name">Event name</option>
+              <option value="venue">Venue</option>
+              <option value="dist">Distance from…</option>
+            </select></label>
+          </div>
+          <label id="refwrap" hidden style="display:grid;gap:4px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600">Measure from
+            <select id="ref"></select>
+          </label>
+          <div class="switches">
+            <label><input type="checkbox" id="hideMulti"> Hide multi-day shows</label>
+            <label><input type="checkbox" id="inView"> Only what's on the map</label>
+            <label><input type="checkbox" id="savedOnly"> My picks only</label>
+            <span class="picknote" id="picknote"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="listpane" id="listpane" data-hidden="false">
+        <div class="summary"><span id="count"></span><button id="reset" type="button">Reset</button></div>
+        <div class="signin" id="signin" role="note" hidden><p><b>Sign in to save events to your schedule.</b> <span>Until then, your ★ picks stay in this browser. Sign in is at the top of the page.</span></p><button type="button" id="signinClose" aria-label="Dismiss">✕</button></div>
+        <div class="list" id="list" tabindex="-1"></div>
+      </div>
+    </div>
+  </aside>
+  <div class="mapwrap" id="mapwrap">
+    <div id="map" aria-label="Map of events"></div>
+    <div class="refnote" id="refnote" hidden>Tap the map to set your point</div>
+    <button class="nolocpill" id="nolocPill" type="button" hidden></button>
+    <div class="legend" id="legend">
+      <div class="seg" role="group" aria-label="Color markers by">
+        <button type="button" id="byDay" aria-pressed="true">By day</button>
+        <button type="button" id="byCat" aria-pressed="false">By type</button>
+      </div>
+      <ul id="legendList"></ul>
+      <div class="keys"><span>◯ Ring = multi-day show</span><span>Dashed = area only, exact spot on RSVP</span></div>
+    </div>
+  </div>
+</div>
+<div class="sheet" id="sheet" hidden>
+  <div class="sheetbox" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheethead"><b id="sheetTitle"></b><button type="button" id="sheetClose" aria-label="Close">✕</button></div>
+    <div class="sheetbody" id="sheetBody"></div>
+  </div>
+</div>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
+<script>
+(function () {
+  const DAYS = [
+    { d: 0, n: 30, w: 'Mon', long: 'Monday, Nov 30', v: '--d0' },
+    { d: 1, n: 1, w: 'Tue', long: 'Tuesday, Dec 1', v: '--d1' },
+    { d: 2, n: 2, w: 'Wed', long: 'Wednesday, Dec 2', v: '--d2' },
+    { d: 3, n: 3, w: 'Thu', long: 'Thursday, Dec 3', v: '--d3' },
+    { d: 4, n: 4, w: 'Fri', long: 'Friday, Dec 4', v: '--d4' },
+    { d: 5, n: 5, w: 'Sat', long: 'Saturday, Dec 5', v: '--d5' },
+    { d: 6, n: 6, w: 'Sun', long: 'Sunday, Dec 6', v: '--d6' },
+  ];
+  const ALLDAYS = DAYS.map((x) => x.d);
+  const MON = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const CATS = [
+    ['Nightlife', '#e0457b'], ['Exhibitions', '#2f7de1'], ['Art Fairs', '#12a37a'], ['Talks', '#8a5cf0'],
+    ['Fashion & Design', '#e07b20'], ['Food & Drink', '#c9a100'], ['Music & Performance', '#d6409f'],
+    ['Wellness & Sport', '#3fa34d'], ['Networking & Tech', '#5a6b8c'], ['Tours & Community', '#a0623a'],
+  ];
+  const CATCOL = Object.fromEntries(CATS);
+  const TODS = [['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Evening'], ['late', 'Late night'], ['unknown', 'Time TBA']];
+  const ACCS = [['free', 'Free'], ['rsvp', 'RSVP / register'], ['ticketed', 'Ticketed'], ['invite', 'Invite / VIP'], ['unknown', 'Not listed']];
+  const REFS = [
+    ['mbcc', 'Art Basel, Convention Center', [25.7953, -80.1340]],
+    ['untitled', 'Untitled & InScope, Ocean Dr', [25.7790, -80.1310]],
+    ['wynwood', 'Wynwood Walls', [25.8010, -80.1993]],
+    ['dd', 'Design District, ICA', [25.8133, -80.1947]],
+    ['pamm', 'Downtown, PAMM', [25.7859, -80.1866]],
+    ['custom', 'A point I tap on the map', null],
+  ];
+  const SHEET = 'https://docs.google.com/spreadsheets/d/1NmU7F0j_OFwIsxExgPpMTfbEVYtITWBDBaX6qGRkLLk/edit?usp=drivesdk';
+
+  const $ = (id) => document.getElementById(id);
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  };
+
+  const state = {
+    days: new Set(ALLDAYS), cats: new Set(), tods: new Set(), accs: new Set(),
+    area: '', q: '', sort: 'time', ref: 'mbcc', custom: null, hideMulti: false, inView: false, savedOnly: false,
+    colorBy: 'day', saved: new Set(store.get('maw-saved', [])), active: null, view: 'list', limit: 120,
+  };
+  let EV = [], map, cluster, markers = new Map(), refMarker = null;
+
+  let COL = {};
+  function readColors() { DAYS.forEach((x) => { COL[x.d] = css(x.v); }); }
+  function dayColor(d) { return COL[d] || css(DAYS.find((x) => x.d === d).v); }
+  function firstDay(e) { return e.days.find((d) => state.days.has(d)) ?? e.days[0]; }
+  function pinColor(e) { return state.colorBy === 'day' ? dayColor(firstDay(e)) : (CATCOL[e.cat] || '#888'); }
+  function refPoint() { return state.ref === 'custom' ? state.custom : (REFS.find((r) => r[0] === state.ref) || [])[2]; }
+  function miles(a, b) {
+    const R = 3958.8, toR = Math.PI / 180;
+    const dLat = (b[0] - a[0]) * toR, dLon = (b[1] - a[1]) * toR;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * toR) * Math.cos(b[0] * toR) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  function spanLabel(e) {
+    if (!e.multi) return '';
+    const f = (s) => { const m = /(\d{1,2})\/(\d{1,2})/.exec(s || ''); return m ? MON[+m[1]] + ' ' + (+m[2]) : ''; };
+    return 'On ' + f(e.start) + '–' + (f(e.end) || f(e.start));
+  }
+  function timeShort(e) {
+    if (e.tmin == null) return e.multi ? 'daily' : 'TBA';
+    let h = Math.floor(e.tmin / 60), m = e.tmin % 60; const ap = h >= 12 ? 'p' : 'a'; h = h % 12 || 12;
+    return h + (m ? ':' + String(m).padStart(2, '0') : '') + ap;
+  }
+
+  function matches(e, opts = {}) {
+    if (!opts.skipDay && !e.days.some((d) => state.days.has(d))) return false;
+    if (!opts.skipCat && state.cats.size && !state.cats.has(e.cat)) return false;
+    if (!opts.skipTod && state.tods.size && !state.tods.has(e.tod)) return false;
+    if (!opts.skipAcc && state.accs.size && !e.ctags.some((t) => state.accs.has(t === 'other' ? 'unknown' : t))) return false;
+    if (state.area && e.area !== state.area) return false;
+    if (state.hideMulti && e.multi) return false;
+    if (state.savedOnly && !state.saved.has(e.id)) return false;
+    if (state.q) { if (!e._hay.includes(state.q)) return false; }
+    return true;
+  }
+
+  function filtered() {
+    let list = EV.filter((e) => matches(e));
+    if (state.inView && map) { const b = map.getBounds(); list = list.filter((e) => e.ll && b.contains(e.ll)); }
+    const ref = refPoint();
+    list.forEach((e) => { e._dist = ref && e.ll ? miles(ref, e.ll) : null; });
+    const byTime = (a, b) => (firstDay(a) - firstDay(b)) || ((a.multi ? 1 : 0) - (b.multi ? 1 : 0)) || ((a.tmin ?? 9999) - (b.tmin ?? 9999)) || a.name.localeCompare(b.name);
+    const cmp = {
+      time: byTime,
+      name: (a, b) => a.name.localeCompare(b.name),
+      venue: (a, b) => ((a.venue || '~') .localeCompare(b.venue || '~')) || byTime(a, b),
+      dist: (a, b) => ((a._dist ?? 1e9) - (b._dist ?? 1e9)) || byTime(a, b),
+    }[state.sort];
+    return list.sort(cmp);
+  }
+
+  // ---------- UI builders
+  function buildChips() {
+    $('days').innerHTML = DAYS.map((x) => `<button class="day" type="button" data-d="${x.d}" style="--dc:var(${x.v})" aria-pressed="true"><span class="dw">${x.w}</span><span class="dn">${x.n}</span><span class="dc" data-c></span></button>`).join('');
+    $('cats').innerHTML = CATS.map(([c, col]) => `<button class="chip" type="button" data-v="${esc(c)}" style="--cc:${col}" aria-pressed="false"><i class="dot"></i>${esc(c)} <span class="n"></span></button>`).join('');
+    $('tods').innerHTML = TODS.map(([v, l]) => `<button class="chip" type="button" data-v="${v}" aria-pressed="false">${l} <span class="n"></span></button>`).join('');
+    $('accs').innerHTML = ACCS.map(([v, l]) => `<button class="chip" type="button" data-v="${v}" aria-pressed="false">${l} <span class="n"></span></button>`).join('');
+    const areas = [...new Set(EV.map((e) => e.area).filter(Boolean))].sort();
+    $('area').innerHTML = '<option value="">All areas</option>' + areas.map((a) => `<option>${esc(a)}</option>`).join('');
+    $('ref').innerHTML = REFS.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');
+  }
+  function countChips() {
+    let base = EV.filter((e) => matches(e, { skipDay: true }));
+    if (state.inView && map) { const bb = map.getBounds(); base = base.filter((e) => e.ll && bb.contains(e.ll)); }
+    document.querySelectorAll('#days .day').forEach((b) => {
+      const d = +b.dataset.d; b.setAttribute('aria-pressed', state.days.has(d));
+      b.querySelector('[data-c]').textContent = base.filter((e) => e.days.includes(d)).length;
+    });
+    const tally = (sel, key, opts, fn) => document.querySelectorAll(sel + ' .chip').forEach((b) => {
+      const v = b.dataset.v; b.setAttribute('aria-pressed', state[key].has(v));
+      b.querySelector('.n').textContent = EV.filter((e) => matches(e, opts) && fn(e, v)).length;
+    });
+    tally('#cats', 'cats', { skipCat: true }, (e, v) => e.cat === v);
+    tally('#tods', 'tods', { skipTod: true }, (e, v) => e.tod === v);
+    tally('#accs', 'accs', { skipAcc: true }, (e, v) => e.ctags.some((t) => (t === 'other' ? 'unknown' : t) === v));
+    const n = state.cats.size + state.tods.size + state.accs.size + (state.area ? 1 : 0) + (state.hideMulti ? 1 : 0) + (state.savedOnly ? 1 : 0) + (state.inView ? 1 : 0);
+    $('fbadge').hidden = !n; $('fbadge').textContent = n;
+    $('picksTop').setAttribute('aria-pressed', state.savedOnly);
+    $('picksN').textContent = state.saved.size;
+  }
+  function legend() {
+    $('byDay').setAttribute('aria-pressed', state.colorBy === 'day');
+    $('byCat').setAttribute('aria-pressed', state.colorBy === 'cat');
+    $('legendList').innerHTML = state.colorBy === 'day'
+      ? DAYS.map((x) => `<li style="--cc:var(${x.v})"><i></i>${x.long}</li>`).join('')
+      : CATS.map(([c, col]) => `<li style="--cc:${col}"><i></i>${esc(c)}</li>`).join('');
+  }
+
+  function cardHTML(e) {
+    const d = firstDay(e), dd = DAYS.find((x) => x.d === d);
+    const tags = [`<span class="tag" style="--cc:${CATCOL[e.cat]}"><i class="dot"></i>${esc(e.rawcat || e.cat)}</span>`];
+    if (e.ctags.includes('free')) tags.push('<span class="tag free">Free</span>');
+    if (e.multi) tags.push(`<span class="tag">${esc(spanLabel(e))}</span>`);
+    if (!e.ll) tags.push('<span class="tag warn">Location TBA</span>');
+    else if (e.approx) tags.push('<span class="tag">Area only</span>');
+    if (e._dist != null && state.sort === 'dist') tags.push(`<span class="tag dist">${e._dist < 10 ? e._dist.toFixed(1) : Math.round(e._dist)} mi</span>`);
+    return `<article tabindex="0" class="card${state.active === e.id ? ' active' : ''}" data-id="${e.id}" style="--dc:var(${dd.v})">
+      <div class="stub"><span class="dw">${dd.w}</span><span class="dn">${dd.n}</span><span class="tm">${esc(timeShort(e))}</span></div>
+      <div class="body">
+        <div class="title"><span>${esc(e.name)}</span><button class="star" type="button" data-star="${e.id}" aria-pressed="${state.saved.has(e.id)}" aria-label="Save to my picks">${state.saved.has(e.id) ? '★' : '☆'}</button></div>
+        <div class="meta">${e.time ? esc(e.time) + ' · ' : ''}${esc(e.venue || 'Venue not announced')}</div>
+        ${e.addr && e.addr !== e.venue ? `<div class="meta">${esc(e.addr)}</div>` : ''}
+        <div class="meta">${esc(e.cost || 'Access not listed')}</div>
+        <div class="tags">${tags.join('')}</div>
+        <div class="cardacts">${rsvpHTML(e)}${!e.ll ? '<button type="button" class="details" data-detail="' + e.id + '">Details</button>' : ''}</div>
+      </div></article>`;
+  }
+
+  function renderList(list) {
+    const el = $('list');
+    const mapped = list.filter((e) => e.ll).length;
+    $('count').innerHTML = `<b>${list.length}</b> of ${EV.length} events · <b>${mapped}</b> on map`;
+    if (!list.length) { el.innerHTML = '<div class="empty">Nothing matches these filters. Try another day or clear a filter.</div>'; return; }
+    let html = '', lastDay = null;
+    const shown = list.slice(0, state.limit);
+    shown.forEach((e) => {
+      if (state.sort === 'time') {
+        const d = firstDay(e);
+        if (d !== lastDay) {
+          const dd = DAYS.find((x) => x.d === d);
+          const onDay = list.filter((x) => x.days.includes(d));
+          const cont = onDay.filter((x) => firstDay(x) < d).length;
+          html += `<div class="dayhead" style="--dc:var(${dd.v})"><i></i>${dd.long} <span>${onDay.length} events${cont ? ` · ${cont} started earlier` : ''} · Miami time (ET)</span></div>`;
+          lastDay = d;
+        }
+      }
+      html += cardHTML(e);
+    });
+    if (list.length > shown.length) html += `<button class="more" id="more" type="button">Show ${Math.min(150, list.length - shown.length)} more</button>`;
+    html += `<div class="foot">All times are Miami local time (Eastern). Event list from the <a href="${SHEET}" target="_blank" rel="noopener">Miami Art Week 2026 sheet</a>, read Nov 29. Pins are placed from each listed address with OpenStreetMap. Where the sheet had no address, the address comes from the event page. Check the venue before you go.</div>`;
+    el.innerHTML = html;
+  }
+
+  function pinIcon(e) {
+    const cls = ['pin', e.multi ? 'multi' : '', e.approx ? 'approx' : '', state.saved.has(e.id) ? 'saved' : '', state.active === e.id ? 'hot' : ''].join(' ');
+    return L.divIcon({ className: 'pinwrap', html: `<div class="${cls}" style="--pc:${pinColor(e)};position:relative"></div>`, iconSize: [16, 16], iconAnchor: [8, 8], popupAnchor: [0, -8] });
+  }
+
+  function rsvpHTML(e, label) {
+    return /^https:\/\/[^\s"'<>\\@]+$/.test(e.link || '')
+      ? `<a class="rsvp" href="${esc(e.link)}" target="_blank" rel="noopener noreferrer">${label || 'RSVP'} ↗</a>`
+      : `<a class="rsvp" href="${SHEET}" target="_blank" rel="noopener">RSVP link in sheet ↗</a>`;
+  }
+  function popupHTML(e) {
+    const d = firstDay(e), dd = DAYS.find((x) => x.d === d);
+    const dayText = e.multi ? spanLabel(e) : dd.long;
+    const here = EV.filter((x) => x !== e && x.ll && e.ll && x.ll[0] === e.ll[0] && x.ll[1] === e.ll[1] && matches(x)).slice(0, 6);
+    const mapsQ = encodeURIComponent(e.addr ? e.addr : e.venue && !e.approx ? e.venue + ', FL' : e.area + ', Miami, FL');
+    return `<div class="pop" style="--dc:var(${dd.v})">
+      <div class="k">${esc(dayText)} · ${esc(e.rawcat || e.cat)}</div>
+      <h3>${esc(e.name)}</h3>
+      <dl>
+        <dt>When</dt><dd>${esc(e.time || 'Time not announced')}${e.time ? ' <span style="color:var(--muted)">ET</span>' : ''}</dd>
+        <dt>Where</dt><dd>${esc(e.venue || 'Venue not announced')}${e.approx ? ' <span style="color:var(--muted)">(pin shows the area)</span>' : ''}${!e.ll ? ' <span style="color:var(--muted)">(not on the map yet)</span>' : ''}${e.addr && e.addr !== e.venue ? '<br>' + esc(e.addr) : ''}${e.locsrc === 'page' ? ' <span style="color:var(--muted)">(from the event page)</span>' : ''}</dd>
+        <dt>Access</dt><dd>${esc(e.cost || 'Not listed')}</dd>
+      </dl>
+      ${e.notes ? `<div class="note">${esc(e.notes)}</div>` : ''}
+      <div class="acts">
+        <button type="button" data-star="${e.id}">${state.saved.has(e.id) ? '★ Saved' : '☆ Save'}</button>
+        ${e.ll ? `<a href="https://www.google.com/maps/search/?api=1&query=${mapsQ}" target="_blank" rel="noopener">Directions ↗</a>` : ''}
+        ${rsvpHTML(e)}
+      </div>
+      ${here.length ? `<div class="others"><span style="color:var(--muted)">Also here:</span>${here.map((x) => `<button type="button" data-open="${x.id}">${esc(DAYS.find((q) => q.d === firstDay(x)).w)} ${esc(timeShort(x))} · ${esc(x.name)}</button>`).join('')}</div>` : ''}
+    </div>`;
+  }
+
+  function renderMap(list) {
+    cluster.clearLayers();
+    const add = [];
+    list.forEach((e) => { if (!e.ll) return; const m = markers.get(e.id); m.setIcon(pinIcon(e)); add.push(m); });
+    cluster.addLayers(add);
+  }
+
+  function render(opts = {}) {
+    readColors();
+    const list = filtered();
+    countChips();
+    renderList(list);
+    updateNoLocPill();
+    refreshSheet();
+    if (!opts.keepMap) {
+      // the map shows everything that matches, ignoring the "only what's on the map" list filter
+      const mapList = state.inView ? EV.filter((e) => matches(e)) : list;
+      renderMap(mapList);
+    }
+  }
+
+  function openEvent(id, fly = true) {
+    const e = EV.find((x) => x.id === id); if (!e) return;
+    const prev = state.active; state.active = id;
+    [prev, id].forEach((k) => { const m = markers.get(k); const ev = EV.find((x) => x.id === k); if (m && ev) m.setIcon(pinIcon(ev)); });
+    document.querySelectorAll('.card.active').forEach((c) => c.classList.remove('active'));
+    const card = document.querySelector(`.card[data-id="${id}"]`); if (card) card.classList.add('active');
+    if (!e.ll) { showDetail(e); return; }
+    closeSheet();
+    if (window.matchMedia('(max-width: 820px)').matches) setView('map');
+    const m = markers.get(id);
+    cluster.zoomToShowLayer(m, () => {
+      if (fly && map.getZoom() < 15) map.setView(e.ll, Math.max(map.getZoom(), 15), { animate: true });
+      m.openPopup();
+    });
+  }
+
+  function setView(v) {
+    state.view = v;
+    $('vMap').setAttribute('aria-pressed', v === 'map'); $('vList').setAttribute('aria-pressed', v === 'list');
+    $('listpane').dataset.hidden = v === 'map' ? 'true' : 'false';
+    if (v === 'map' && map) setTimeout(() => map.invalidateSize(), 50);
+  }
+
+  function toggleSave(id) {
+    state.saved.has(id) ? state.saved.delete(id) : state.saved.add(id);
+    persist();
+    const e = EV.find((x) => x.id === id), m = markers.get(id);
+    if (m && e) { m.setIcon(pinIcon(e)); if (m.isPopupOpen()) m.setPopupContent(popupHTML(e)); }
+    render({ keepMap: !state.savedOnly });
+  }
+
+  // ---------- map
+  function initMap(land) {
+    map = L.map('map', { zoomControl: true, attributionControl: true, minZoom: 10, maxZoom: 18, zoomSnap: 0.5, preferCanvas: false })
+      .setView([25.80, -80.17], 12);
+    map.attributionControl.setPrefix(false);
+    map.attributionControl.addAttribution('Coastline &amp; geocoding © OpenStreetMap contributors');
+    map.setMaxBounds([[25.3, -80.7], [26.4, -79.8]]);
+    const landLayer = L.geoJSON(land, { interactive: false, style: () => ({ fillColor: css('--land'), fillOpacity: 1, color: css('--land-edge'), weight: 1 }) }).addTo(map);
+    const labels = [
+      ['Miami Beach', 25.812, -80.128], ['South Beach', 25.779, -80.137], ['Wynwood', 25.803, -80.205], ['Design District', 25.8155, -80.198],
+      ['Downtown', 25.773, -80.198], ['Brickell', 25.760, -80.199], ['Edgewater', 25.795, -80.187], ['Little Haiti', 25.832, -80.199],
+      ['Allapattah', 25.807, -80.222], ['Overtown', 25.786, -80.206], ['Little Havana', 25.769, -80.222], ['Coconut Grove', 25.728, -80.245],
+      ['Coral Gables', 25.733, -80.270], ['North Miami', 25.893, -80.190], ['Little River', 25.843, -80.192], ['North Beach', 25.860, -80.123],
+      ['Key Biscayne', 25.690, -80.165],
+    ];
+    const lblLayer = L.layerGroup(labels.map(([t, a, b]) => L.marker([a, b], { interactive: false, keyboard: false, icon: L.divIcon({ className: '', html: `<div class="areaLabel">${t}</div>`, iconSize: [0, 0], iconAnchor: [0, 0] }) })));
+    const water = L.layerGroup([['Biscayne Bay', 25.792, -80.165], ['Atlantic Ocean', 25.800, -80.095]].map(([t, a, b]) => L.marker([a, b], { interactive: false, keyboard: false, icon: L.divIcon({ className: '', html: `<div class="areaLabel water">${t}</div>`, iconSize: [0, 0] }) })));
+    lblLayer.addTo(map); water.addTo(map);
+    const lblZoom = () => { const z = map.getZoom(); z >= 11.5 && z <= 16 ? lblLayer.addTo(map) : lblLayer.remove(); z >= 11 && z <= 14 ? water.addTo(map) : water.remove(); };
+    map.on('zoomend', lblZoom);
+    // restyle land when the theme changes
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const restyle = () => { landLayer.setStyle({ fillColor: css('--land'), color: css('--land-edge') }); render(); legend(); };
+    mq.addEventListener && mq.addEventListener('change', restyle);
+    new MutationObserver(restyle).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    cluster = L.markerClusterGroup({
+      showCoverageOnHover: false, maxClusterRadius: 44, spiderfyOnMaxZoom: true, disableClusteringAtZoom: 18,
+      iconCreateFunction(c) {
+        const ms = c.getAllChildMarkers(); const n = ms.length;
+        const counts = new Map();
+        ms.forEach((m) => { const col = pinColor(m.options.ev); counts.set(col, (counts.get(col) || 0) + 1); });
+        let acc = 0; const stops = [];
+        [...counts.entries()].forEach(([col, k]) => { const a = acc / n * 360, b = (acc + k) / n * 360; stops.push(`${col} ${a}deg ${b}deg`); acc += k; });
+        return L.divIcon({ className: 'marker-cluster', html: `<div class="cluster${n >= 25 ? ' big' : ''}" style="--ring:conic-gradient(${stops.join(',')})"><span>${n}</span></div>`, iconSize: n >= 25 ? [50, 50] : [40, 40] });
+      },
+    });
+    map.addLayer(cluster);
+    EV.forEach((e) => {
+      if (!e.ll) return;
+      const m = L.marker(e.ll, { icon: pinIcon(e), ev: e, keyboard: true, title: e.name, riseOnHover: true });
+      m.bindPopup(() => popupHTML(e), { maxWidth: 320, autoPanPaddingTopLeft: [20, 80] });
+      m.on('click', () => { state.active = e.id; document.querySelectorAll('.card.active').forEach((c) => c.classList.remove('active')); const card = document.querySelector(`.card[data-id="${e.id}"]`); if (card) { card.classList.add('active'); card.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } });
+      markers.set(e.id, m);
+    });
+    map.on('popupopen', (ev) => {
+      ev.popup.getElement().addEventListener('click', (x) => {
+        const s = x.target.closest('[data-star]'); if (s) { toggleSave(+s.dataset.star); return; }
+        const o = x.target.closest('[data-open]'); if (o) openEvent(+o.dataset.open, false);
+      });
+    });
+    map.on('moveend', () => { if (state.inView) render({ keepMap: true }); });
+    map.on('click', (ev) => {
+      if (state.sort !== 'dist' || state.ref !== 'custom') return;
+      state.custom = [ev.latlng.lat, ev.latlng.lng]; drawRef(); $('refnote').hidden = true; render({ keepMap: true });
+    });
+  }
+  function drawRef() {
+    if (refMarker) { refMarker.remove(); refMarker = null; }
+    const p = state.sort === 'dist' ? refPoint() : null;
+    if (p) refMarker = L.marker(p, { interactive: false, icon: L.divIcon({ className: '', html: '<div class="refpin"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }) }).addTo(map);
+  }
+
+  // ---------- events
+  function wire() {
+    const flip = (set, v) => set.has(v) ? set.delete(v) : set.add(v);
+    $('days').addEventListener('click', (x) => {
+      const b = x.target.closest('.day'); if (!b) return; const d = +b.dataset.d;
+      // first tap on a full set isolates that day; later taps add/remove
+      if (state.days.size === ALLDAYS.length) state.days = new Set([d]); else { flip(state.days, d); if (!state.days.size) state.days = new Set(ALLDAYS); }
+      state.limit = 120; render();
+    });
+    const chipWire = (id, key) => $(id).addEventListener('click', (x) => { const b = x.target.closest('.chip'); if (!b) return; flip(state[key], b.dataset.v); state.limit = 120; render(); });
+    chipWire('cats', 'cats'); chipWire('tods', 'tods'); chipWire('accs', 'accs');
+    $('clearCats').onclick = () => { state.cats.clear(); render(); };
+    $('clearTod').onclick = () => { state.tods.clear(); render(); };
+    $('clearAcc').onclick = () => { state.accs.clear(); render(); };
+    let t; $('q').addEventListener('input', (x) => { clearTimeout(t); t = setTimeout(() => { state.q = x.target.value.trim().toLowerCase(); state.limit = 120; render(); }, 150); });
+    $('area').onchange = (x) => {
+      state.area = x.target.value; render();
+      const pts = EV.filter((e) => e.ll && matches(e)).map((e) => e.ll);
+      if (pts.length && state.area) map.fitBounds(L.latLngBounds(pts).pad(0.15), { maxZoom: 15 });
+    };
+    $('sort').onchange = (x) => {
+      state.sort = x.target.value; $('refwrap').hidden = state.sort !== 'dist';
+      $('refnote').hidden = !(state.sort === 'dist' && state.ref === 'custom' && !state.custom);
+      drawRef(); render({ keepMap: true });
+    };
+    $('ref').onchange = (x) => {
+      state.ref = x.target.value; $('refnote').hidden = !(state.ref === 'custom' && !state.custom);
+      if (state.ref === 'custom' && window.matchMedia('(max-width: 820px)').matches) setView('map');
+      drawRef(); const p = refPoint(); if (p) map.panTo(p); render({ keepMap: true });
+    };
+    $('hideMulti').onchange = (x) => { state.hideMulti = x.target.checked; render(); };
+    $('inView').onchange = (x) => { state.inView = x.target.checked; render(); };
+    $('savedOnly').onchange = (x) => { state.savedOnly = x.target.checked; render(); };
+    $('picksTop').onclick = () => { state.savedOnly = !state.savedOnly; $('savedOnly').checked = state.savedOnly; render(); };
+    $('reset').onclick = () => {
+      Object.assign(state, { days: new Set(ALLDAYS), area: '', q: '', hideMulti: false, inView: false, savedOnly: false, limit: 120 });
+      state.cats.clear(); state.tods.clear(); state.accs.clear();
+      $('q').value = ''; $('area').value = ''; ['hideMulti', 'inView', 'savedOnly'].forEach((k) => { $(k).checked = false; });
+      render(); fitAll();
+    };
+    $('list').addEventListener('click', (x) => {
+      const s = x.target.closest('[data-star]'); if (s) { x.stopPropagation(); toggleSave(+s.dataset.star); return; }
+      if (x.target.id === 'more') { state.limit += 150; render({ keepMap: true }); return; }
+      const dt = x.target.closest('[data-detail]'); if (dt) { const e = EV.find((q) => q.id === +dt.dataset.detail); if (e) showDetail(e); return; }
+      if (x.target.closest('a')) return;
+      const c = x.target.closest('.card'); if (c) openEvent(+c.dataset.id);
+    });
+    $('list').addEventListener('keydown', (x) => { const c = x.target.closest('.card'); if (c && (x.key === 'Enter' || x.key === ' ')) { x.preventDefault(); openEvent(+c.dataset.id); } });
+    $('byDay').onclick = () => { state.colorBy = 'day'; legend(); render(); };
+    $('byCat').onclick = () => { state.colorBy = 'cat'; legend(); render(); };
+    $('legend').addEventListener('click', (x) => { if (!x.target.closest('button')) $('legend').classList.toggle('open'); });
+    $('toggleFilters').onclick = () => { const o = $('filters').classList.toggle('open'); $('toggleFilters').setAttribute('aria-expanded', o); };
+    $('vMap').onclick = () => setView('map');
+    $('vList').onclick = () => setView('list');
+  }
+  function fitAll() {
+    // frame the core of the week (Miami Beach to Design District/Downtown), not far-flung outliers
+    map.fitBounds([[25.752, -80.235], [25.835, -80.118]]);
+  }
+
+  // ---- picks: kept in the viewer's own Claude account when signed in, else in this browser ----
+  const picks = { ref: null, unsub: null, mode: 'local', writing: false, dirty: false };
+  function showSignin() {
+    if (store.get('maw-signin-dismissed', false)) return;
+    $('signin').hidden = false;
+    $('signinClose').onclick = () => { $('signin').hidden = true; store.set('maw-signin-dismissed', true); };
+  }
+  function pickNote() {
+    $('picknote').textContent = picks.mode === 'account' ? 'Your picks are saved to your account, private to you.' : 'Your picks are saved in this browser only.';
+  }
+  function applySaved(ids) {
+    state.saved = new Set(ids);
+    markers.forEach((m, id) => { const e = EV.find((x) => x.id === id); if (e) { m.setIcon(pinIcon(e)); if (m.isPopupOpen()) m.setPopupContent(popupHTML(e)); } });
+    render({ keepMap: !state.savedOnly });
+  }
+  function toLocal() {
+    picks.mode = 'local';
+    if (picks.unsub) { picks.unsub(); picks.unsub = null; }
+    store.set('maw-saved', [...state.saved]);
+    pickNote();
+  }
+  function persist() {
+    if (picks.mode !== 'account') { store.set('maw-saved', [...state.saved]); return; }
+    picks.dirty = true;
+    if (picks.writing) return;
+    picks.writing = true; picks.dirty = false;
+    picks.ref.set({ ids: [...state.saved], updated: Date.now() }).then(
+      () => { picks.writing = false; if (picks.dirty) persist(); },
+      () => { picks.writing = false; picks.dirty = false; toLocal(); });
+  }
+  async function connectPicks() {
+    try {
+      const c = window.claude;
+      if (!c || typeof c.use !== 'function') return;
+      // signed-out visitors can't have account picks: check quietly first and skip the data call
+      try {
+        const perms = await Promise.race([c.use('permissions'), new Promise((r) => setTimeout(() => r(null), 4000))]);
+        if (perms) {
+          const st = await perms.state('db');
+          if (st === 'unavailable') { showSignin(); return; }
+          if (st === 'denied') return;
+        }
+      } catch (e) { /* carry on as before */ }
+      const both = Promise.all([c.use('db'), c.use('user')]);
+      const late = new Promise((r) => setTimeout(() => r([null, null]), 10000));
+      const [db, user] = await Promise.race([both, late]);
+      if (!db || !user) { if (!user) showSignin(); return; }
+      const uid = await user.id();
+      if (!uid) { showSignin(); return; }
+      picks.ref = db.doc('data/users/' + uid + '/picks');
+      let first = true;
+      const timer = setTimeout(() => { if (first) { first = false; if (picks.unsub) { picks.unsub(); picks.unsub = null; } pickNote(); } }, 10000);
+      picks.unsub = picks.ref.onSnapshot(async (snap) => {
+        const d = snap.exists ? snap.data() : null;
+        const remote = d && Array.isArray(d.ids) ? d.ids : [];
+        if (first) {
+          first = false; clearTimeout(timer);
+          // bring any picks made in this browser into the account, once
+          const union = [...new Set([...remote, ...store.get('maw-saved', []), ...state.saved])];
+          if (union.length !== remote.length) {
+            try { await picks.ref.set({ ids: union, updated: Date.now() }); }
+            catch (e) { if (picks.unsub) { picks.unsub(); picks.unsub = null; } pickNote(); return; }
+          }
+          picks.mode = 'account';
+          store.set('maw-saved', []);
+          pickNote();
+          applySaved(union);
+          return;
+        }
+        if (picks.mode !== 'account' || picks.writing || picks.dirty) return;
+        applySaved(remote);
+      }, () => { clearTimeout(timer); first = false; toLocal(); });
+    } catch (e) { /* keep picks in this browser */ }
+    finally { if (!picks.ref) pickNote(); }
+  }
+
+  // ---- details sheet: events without a location still get a full card with their links ----
+  let sheetFor = null, sheetReturn = null;
+  function openSheet(title, html, kind) {
+    if ($('sheet').hidden) sheetReturn = document.activeElement;
+    sheetFor = kind;
+    $('sheetTitle').textContent = title;
+    $('sheetBody').innerHTML = html;
+    $('sheet').hidden = false;
+    $('sheetBody').scrollTop = 0;
+    $('sheetClose').focus();
+  }
+  function closeSheet() {
+    if ($('sheet').hidden) return;
+    $('sheet').hidden = true; sheetFor = null;
+    if (sheetReturn && document.contains(sheetReturn)) sheetReturn.focus();
+    sheetReturn = null;
+  }
+  function showDetail(e) { openSheet('Event details', popupHTML(e), { id: e.id }); }
+  function noLocList() { return filtered().filter((e) => !e.ll); }
+  function showNoLoc() {
+    const list = noLocList();
+    openSheet(`${list.length} event${list.length === 1 ? '' : 's'} with no location yet`,
+      list.length ? list.map(cardHTML).join('') : '<div class="empty">None with these filters.</div>', { noloc: true });
+  }
+  function refreshSheet() {
+    if (!sheetFor) return;
+    if (sheetFor.noloc) { const t = $('sheetBody').scrollTop; showNoLoc(); $('sheetBody').scrollTop = t; return; }
+    const e = EV.find((x) => x.id === sheetFor.id); if (e) $('sheetBody').innerHTML = popupHTML(e);
+  }
+  function updateNoLocPill() {
+    const n = noLocList().length, b = $('nolocPill');
+    b.hidden = !n;
+    b.innerHTML = `<b>${n}</b> with no location · see them`;
+  }
+  function wireSheet() {
+    $('sheetClose').onclick = closeSheet;
+    $('sheet').addEventListener('click', (x) => {
+      if (x.target === $('sheet')) { closeSheet(); return; }
+      const s = x.target.closest('[data-star]'); if (s) { x.stopPropagation(); toggleSave(+s.dataset.star); return; }
+      const dt = x.target.closest('[data-detail]'); if (dt) { const e = EV.find((q) => q.id === +dt.dataset.detail); if (e) showDetail(e); return; }
+      const o = x.target.closest('[data-open]'); if (o) { openEvent(+o.dataset.open, false); return; }
+      if (x.target.closest('a')) return;
+      const c = x.target.closest('.card'); if (c) openEvent(+c.dataset.id);
+    });
+    document.addEventListener('keydown', (x) => { if (x.key === 'Escape' && !$('sheet').hidden) closeSheet(); });
+    $('nolocPill').onclick = showNoLoc;
+  }
+
+  async function boot() {
+    const [ev, land] = await Promise.all([fetch('events.json').then((r) => r.json()), fetch('land.json').then((r) => r.json())]);
+    EV = ev.map((e) => ({ ...e, _hay: [e.name, e.venue, e.addr, e.notes, e.rawcat, e.cat, e.area, e.cost].join(' ').toLowerCase() }));
+    const placed = EV.filter((e) => e.ll).length;
+    $('sub').innerHTML = `<span class="full">${EV.length} events from the community sheet · ${placed} on the map · all times Miami (ET)</span><span class="short">${EV.length} events · ET</span>`;
+    buildChips(); legend(); wire(); wireSheet(); initMap(land); render(); fitAll();
+    if (window.matchMedia('(min-width: 821px)').matches) $('listpane').dataset.hidden = 'false';
+    else setView('list');
+    if (window.matchMedia('(max-width: 820px)').matches) $('q').placeholder = 'Search';
+    connectPicks();
+  }
+  boot().catch((err) => { $('sub').textContent = 'The event data did not load. Reload the page to try again.'; console.error(err); });
+})();
+</script>
+
+</body>
+</html>
